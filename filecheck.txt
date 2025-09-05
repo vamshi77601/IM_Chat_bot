@@ -1,0 +1,81 @@
+import pandas as pd
+import re
+
+def excel_to_text_rows(excel_path: str, output_txt_path: str):
+    """
+    Reads an Excel file and writes its rows to a text file.
+    Output format:
+    #ColumnName
+    value
+    #ColumnName
+    value
+    --------------------------------
+    """
+
+    bullet_pattern = re.compile(
+        r"""^\s*(
+            \d+\)               # 1) 2) 3)
+            |\d+\.              # 1. 2. 3.
+            |-                  # dash bullet
+            |•                  # bullet symbol
+            |\([a-z]\)          # (a) (b) (c)
+            |\([A-Z]\)          # (A) (B) (C)
+            |[ivxlcdm]+\)       # roman numerals like i) ii) iv)
+            |[ivxlcdm]+\.       # roman numerals like i. ii. iv.
+        )""",
+        re.VERBOSE
+    )
+
+    def process_cell(value: str) -> str:
+        """Preserve bullet/numbered lines exactly, else return as-is."""
+        if pd.isna(value):
+            return ""
+        value_str = str(value)
+        lines = value_str.splitlines()
+        processed_lines = []
+        for line in lines:
+            stripped = line.lstrip()
+            if bullet_pattern.match(stripped):
+                processed_lines.append(stripped)  # normalise indentation
+            else:
+                processed_lines.append(stripped)
+        return "\n".join(processed_lines)
+
+    xls = pd.ExcelFile(excel_path)
+
+    with open(output_txt_path, "w", encoding="utf-8") as f:
+        for sheet_name in xls.sheet_names:
+            df = pd.read_excel(excel_path, sheet_name=sheet_name)
+            df = df.fillna("").astype(str)
+
+            for _, row in df.iterrows():
+                for col in df.columns:
+                    f.write(f"#{col.strip()}\n")  # Column name with #
+                    processed_value = process_cell(row[col])
+                    f.write(processed_value.rstrip() + "\n")
+                f.write("--------------------------------\n")  # Row separator
+
+
+def main():
+    if len(sys.argv) < 3:
+        print("Usage: python ingest_excel.py <excel_file_path> <output_txt_path>")
+        sys.exit(1)
+
+    excel_path = sys.argv[1]
+    output_path = sys.argv[2]
+
+    if not os.path.exists(excel_path):
+        print(f"File not found: {excel_path}")
+        sys.exit(1)
+
+    rows = excel_to_text_rows(excel_path, output_path)
+
+    '''with open(output_path, "w", encoding="utf-8") as f:
+        for text, metadata in rows:
+            f.write(text + "\n\n") ''' # blank line between rows
+
+    print(f" Text file saved to: {output_path}")
+
+
+if __name__ == "__main__":
+    main()
