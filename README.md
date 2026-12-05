@@ -1,8 +1,8 @@
 🤖 IM_Chatbot
-An intelligent conversational AI chatbot designed to provide real-time interactive responses using Large Language Models (LLMs). The chatbot supports natural language conversations, contextual understanding, and can be deployed using Docker for seamless portability and scalability.
+An intelligent Incident TriageManagement AI chatbot designed to provide real-time interactive responses using Large Language Models (LLMs). The chatbot supports natural language conversations, contextual understanding, and can be deployed using Docker for seamless portability and scalability.
 
 🚀 Project Overview
-IM_Chatbot is a conversational AI application that enables users to interact with an AI-powered assistant through a user-friendly interface. The application leverages modern NLP technologies to deliver accurate and context-aware responses.
+IM_Chatbot is a ncident TriageManagement AI application that enables users to interact with an AI-powered assistant through a user-friendly interface. The application leverages modern NLP technologies to deliver accurate and context-aware responses.
 
 Key Features
 💬 Real-time chatbot interaction
@@ -33,7 +33,7 @@ Docker
 Ollama
 Phi-3 Model
 REST API
-HTML/CSS/JavaScript
+ChromaDB
 Git & GitHub
 📂 Project Structure
 IM_Chatbot/
